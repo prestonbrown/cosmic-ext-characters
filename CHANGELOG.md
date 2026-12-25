@@ -1,6 +1,6 @@
 # Characters changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0 (2026-12-25)
 
 - First version. An emoji picker that opens over the window you are in.
 - Enter puts what you choose into the app you were typing in and leaves the clipboard alone. Where
