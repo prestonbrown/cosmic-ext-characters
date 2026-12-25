@@ -46,6 +46,7 @@ tools/click-check.sh  # pointer checks in vdesk
 tools/insert-check.sh  # insert and clipboard routes in vdesk
 tools/insert-nested-check.sh  # the same in cosmic-comp nested in vdesk, with real window focus and a Chromium page
 tools/viewer-click-check.sh  # symbols, expand button and viewer clicks in vdesk
+tools/menu-check.py   # the viewer's menu bar in vdesk; NESTED=1 runs it in cosmic-comp
 tools/shots.sh   # screenshots, dark and light, into target/shots
 tools/viewer-shots.sh  # symbol search and viewer screenshots
 ```

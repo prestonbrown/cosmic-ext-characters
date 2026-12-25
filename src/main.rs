@@ -20,6 +20,7 @@ mod keys;
 mod layout;
 mod leave;
 mod memory;
+mod menus;
 mod model;
 mod recents;
 mod settings;

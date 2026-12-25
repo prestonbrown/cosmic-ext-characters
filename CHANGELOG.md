@@ -17,3 +17,4 @@
 - What you insert into a password field is not remembered.
 - A default skin tone, and a tone of its own for any single emoji. Resetting those can be undone.
 - Symbols by Unicode name or code, and a character viewer with symbol sets, recents and favorites.
+- Menus open on every click, also right after another menu was used or closed. Escape closes an open menu.

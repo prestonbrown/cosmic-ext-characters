@@ -23,8 +23,6 @@ const DETAIL_W: u32 = 300;
 const CELL_W: u32 = 48;
 const PANE_RADIUS: f32 = 12.0;
 const BIG_GLYPH: f32 = 72.0;
-static MENU_ID: std::sync::LazyLock<widget::Id> =
-    std::sync::LazyLock::new(|| widget::Id::new("viewer-menu"));
 
 /// The header's View menu.
 pub fn menu_bar(app: &Viewer) -> Element<'_, Message> {
@@ -40,7 +38,7 @@ pub fn menu_bar(app: &Viewer) -> Element<'_, Message> {
         .into_element(
             cosmic::Application::core(app),
             &app.binds,
-            MENU_ID.clone(),
+            app.menus.id(),
             Message::Surface,
             vec![(fl!("menu-view"), view)],
         )

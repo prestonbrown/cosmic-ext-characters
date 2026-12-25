@@ -21,6 +21,7 @@ use super::shape::{self, Shape};
 use super::{focus, fonts, view};
 use crate::app::now_secs;
 use crate::keymap;
+use crate::menus::Menus;
 use crate::model::{CELL_H, Content, Items, Kind, Pos, Section};
 use crate::recents::{Favorites, Recents};
 use crate::settings::Config;
@@ -149,6 +150,7 @@ pub struct Viewer {
     pub about: About,
     pub config: Config,
     pub binds: HashMap<KeyBind, MenuAction>,
+    pub(super) menus: Menus,
 }
 
 /// The sidebar's entries, top to bottom.
@@ -236,7 +238,7 @@ pub fn build_content(query: &str, listing: Listing, mine: &[u32], cols: usize) -
 }
 
 impl Viewer {
-    fn new(core: Core, query: String) -> Viewer {
+    fn new(core: Core, query: String, menus: Menus) -> Viewer {
         let counts = SETS.iter().map(|s| s.members().len()).collect();
         let content = build_content(&query, Listing::Set(0), &[], shape::MAX_COLS);
         Viewer {
@@ -262,6 +264,7 @@ impl Viewer {
             about: about(),
             config: Config::default(),
             binds: menu_binds(),
+            menus,
         }
     }
 
@@ -504,7 +507,8 @@ impl Viewer {
             }
             Message::Close => crate::leave::leave(),
             Message::Surface(action) => {
-                cosmic::task::message(cosmic::Action::Cosmic(cosmic::app::Action::Surface(action)))
+                self.menus.send(action);
+                Task::none()
             }
             Message::Fonts(cp, families) => {
                 let names = families
@@ -544,7 +548,9 @@ impl Viewer {
                 Task::batch(tasks)
             }
             Message::Escape => {
-                if self.drawer.is_some() {
+                if self.menus.close() {
+                    Task::none()
+                } else if self.drawer.is_some() {
                     self.handle(Message::CloseDrawer)
                 } else if self.query.is_empty() {
                     Task::none()
@@ -639,9 +645,13 @@ impl Application for Viewer {
         crate::fl::init();
         core.set_header_title(NAME.to_owned());
         core.window.context_is_overlay = !shape::shares_with_drawer(WINDOW.0 as u32);
-        let mut viewer = Viewer::new(core, query);
+        let (menus, menu_actions) = Menus::new("viewer-menu");
+        let mut viewer = Viewer::new(core, query, menus);
         let first = viewer.rebuild();
-        (viewer, Task::batch([first, text_input::focus(search_id())]))
+        (
+            viewer,
+            Task::batch([menu_actions, first, text_input::focus(search_id())]),
+        )
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -653,6 +663,7 @@ impl Application for Viewer {
     }
 
     fn on_close_requested(&self, id: window::Id) -> Option<Message> {
+        self.menus.closed(id);
         (Some(id) == self.core.main_window_id()).then_some(Message::Close)
     }
 

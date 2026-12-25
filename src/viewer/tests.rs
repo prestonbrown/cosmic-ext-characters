@@ -3,7 +3,8 @@ use cosmic::iced::keyboard::key::Named;
 
 fn viewer() -> Viewer {
     let core = Core::default();
-    Viewer::new(core, String::new())
+    let (menus, _) = crate::menus::Menus::new::<Message>("viewer-menu");
+    Viewer::new(core, String::new(), menus)
 }
 
 fn selected_char(v: &Viewer) -> char {
