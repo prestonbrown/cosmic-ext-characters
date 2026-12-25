@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Characters service
+Comment=Keeps the Characters picker ready so it opens instantly
+TryExec=cosmic-ext-characters
+Exec=cosmic-ext-characters serve
+Icon=io.github.prestonbrown.cosmic-ext-characters
+NoDisplay=true
+OnlyShowIn=COSMIC;
+X-GNOME-Autostart-enabled=true

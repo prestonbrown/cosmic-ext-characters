@@ -1,0 +1,13 @@
+[package]
+name = "emoji-coverage"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Which emoji sequences a font draws, for the table generator and the popup"
+publish = false
+
+[dependencies]
+rustybuzz = "0.20.1"
+
+[dev-dependencies]
+characters-data = { path = "../characters-data" }

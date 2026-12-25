@@ -1,0 +1,11 @@
+/target
+/dist/
+/.worktrees
+.cargo/
+.cargo-vendor/
+debian/cosmic-ext-characters/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+debian/debhelper-build-stamp
+__pycache__/

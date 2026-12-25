@@ -1,0 +1,79 @@
+.TH COSMIC-EXT-CHARACTERS 1 "December 2026" "cosmic-ext-characters 0.1.0" "User Commands"
+.SH NAME
+cosmic-ext-characters \- emoji and symbols picker for the COSMIC desktop
+.SH SYNOPSIS
+.B cosmic-ext-characters
+.RB [ serve | toggle | show | hide | quit ]
+.br
+.B cosmic-ext-characters viewer
+.RB [ \-\-search
+.IR TEXT ]
+.br
+.B cosmic-ext-characters keys
+.RB [ install " [" \-\-replace "] | " remove " | " status ]
+.br
+.B cosmic-ext-characters
+.RB [ \-\-version | \-\-help ]
+.SH DESCRIPTION
+Characters opens a popup of emoji over the focused window. Typing searches names, keywords and
+the codes GitHub and Slack use; Enter inserts the emoji into the app you were typing in. One
+resident service draws the popup; the other commands talk to it over a Unix socket.
+.PP
+The emoji goes in as input method text, which leaves the clipboard alone. Where no text field
+answers, as in X11 programs, or another input method than Prattle is running, it is copied. It is
+never sent as key presses. The menu under Ctrl+T switches to only copying.
+.PP
+With "Open at the text cursor" on, under View > Settings in the viewer, the popup opens beside the
+text cursor of apps that say where it is, and over the window otherwise.
+.SH COMMANDS
+.TP
+.B serve
+Run the service. The session autostart entry starts it at login.
+.TP
+.B toggle
+Show the popup, or hide it if it is shown. Starts the service if none is running.
+.TP
+.B show
+Show the popup. Starts the service if none is running.
+.TP
+.B hide
+Hide the popup.
+.TP
+.B quit
+Stop the service and wait until it has exited.
+.TP
+.BI "viewer \fR[\fP\-\-search " TEXT \fR]\fP
+Open the character viewer window: symbol sets, all named Unicode characters, recents and
+favorites.
+.TP
+.B keys install
+Bind Super+; to \fBtoggle\fR in COSMIC's shortcuts. Refuses a key already in use unless
+\fB\-\-replace\fR is given. The change is recorded so that \fBkeys remove\fR can undo it.
+.TP
+.B keys remove
+Undo what \fBkeys install\fR changed.
+.TP
+.B keys status
+Say whether Super+; runs Characters.
+.SH KEYS IN THE POPUP
+Enter inserts the emoji, Shift+Enter inserts and keeps the popup open, Ctrl+C copies, the arrow
+keys and Page keys move, Ctrl+E opens the viewer, Escape closes. A right click, a held click, the
+Menu key or Shift+F10 opens the skin tones of one emoji; Ctrl+T sets the default tone. Ctrl+? or
+F1 lists every key, in the popup and in the viewer.
+.SH ENVIRONMENT
+.TP
+.B CHARACTERS_SOCKET
+The control socket; default \fB$XDG_RUNTIME_DIR/cosmic-ext-characters.sock\fR.
+.TP
+.B CHARACTERS_NO_START
+When set, \fBtoggle\fR and \fBshow\fR do not start a service that is not running.
+.SH FILES
+.TP
+.I $XDG_STATE_HOME/cosmic-ext-characters/picks.tsv
+How often and when each character was picked, except in password fields.
+.TP
+.I $XDG_STATE_HOME/cosmic-ext-characters/favorites.txt
+The viewer's favorites.
+.TP
+.I $XDG_CONFIG_HOME/cosmic/io.github.prestonbrown.cosmic-ext-characters
+The default skin tone, the tones set for single emoji, where the popup opens, and whether to insert or only copy.

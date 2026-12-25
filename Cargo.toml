@@ -1,0 +1,42 @@
+[package]
+name = "cosmic-ext-characters"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "An emoji and symbols picker for the COSMIC desktop"
+repository = "https://github.com/prestonbrown/cosmic-ext-characters"
+
+[workspace]
+members = [".", "crates/characters-data", "crates/cosmic-blur-shape", "crates/cosmic-shortcuts", "crates/emoji-coverage", "crates/text-insert"]
+
+[dependencies]
+characters-data = { path = "crates/characters-data" }
+cosmic-blur-shape = { path = "crates/cosmic-blur-shape" }
+cosmic-shortcuts = { path = "crates/cosmic-shortcuts" }
+emoji-coverage = { path = "crates/emoji-coverage" }
+# Software renderer only: the GPU renderer keeps ~75 MB of drivers loaded after the popup closes.
+# single-instance: without it, libcosmic drops all text from input methods.
+libcosmic = { git = "https://github.com/pop-os/libcosmic.git", rev = "1f8d8786940cc6db59d412153c5a03f69a20375c", default-features = false, features = ["winit", "wayland", "tokio", "multi-window", "about", "single-instance"] }
+libc = "0.2"
+text-insert = { path = "crates/text-insert" }
+i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
+i18n-embed-fl = "0.10"
+rust-embed = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["net", "io-util", "rt", "sync", "time", "macros"] }
+wayland-client = "0.31"
+cosmic-protocols = { git = "https://github.com/pop-os/cosmic-protocols", rev = "32283d7", default-features = false, features = ["client"] }
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+xkbcommon = "0.8"
+
+[profile.release]
+debug = 1
+lto = "thin"
+opt-level = "s"
+
+[dev-dependencies]
+tempfile = "3"
+ctor = "0.10"

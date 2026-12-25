@@ -1,0 +1,19 @@
+[package]
+name = "text-insert"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Inserts a string into the focused text field as a momentary Wayland input method"
+publish = false
+
+[dependencies]
+libc = "0.2"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "unstable"] }
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+
+[dev-dependencies]
+wayland-server = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "server", "unstable"] }
+wayland-protocols-misc = { version = "0.3", features = ["client", "server"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }

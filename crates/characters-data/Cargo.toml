@@ -1,0 +1,6 @@
+[package]
+name = "characters-data"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Emoji names, keywords, groups and skin tones as static tables, and the search over them"

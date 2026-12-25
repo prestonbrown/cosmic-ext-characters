@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.prestonbrown.cosmic-ext-characters</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Characters</name>
+  <summary>An emoji and symbols picker for the COSMIC™ desktop</summary>
+
+  <developer id="io.github.prestonbrown">
+    <name>Preston Brown</name>
+  </developer>
+
+  <description>
+    <p>
+      Opens a small popup over the window you are in. Type a few letters of an
+      emoji's name, press Enter, and it goes into the app you were typing in.
+      A small service stays running, so the popup is on screen as soon as you
+      press the key.
+    </p>
+    <ul>
+      <li>Searches names, keywords and the codes GitHub and Slack use, such as :+1:</li>
+      <li>Ten categories, with frequently used emoji first</li>
+      <li>A default skin tone, and a tone of its own for any single emoji</li>
+      <li>Symbols by Unicode name or code, and a viewer window with favorites</li>
+      <li>Puts the emoji into the app you were typing in, or copies it</li>
+      <li>One command binds Super+; and another undoes it</li>
+    </ul>
+    <p>
+      It makes no network connections.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.prestonbrown.cosmic-ext-characters.desktop</launchable>
+
+  <url type="homepage">https://github.com/prestonbrown/cosmic-ext-characters</url>
+  <url type="bugtracker">https://github.com/prestonbrown/cosmic-ext-characters/issues</url>
+  <url type="vcs-browser">https://github.com/prestonbrown/cosmic-ext-characters</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/prestonbrown/cosmic-ext-characters/main/docs/images/popup.png</image>
+      <caption>The popup, with frequently used emoji first</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/prestonbrown/cosmic-ext-characters/main/docs/images/search.png</image>
+      <caption>Searching for heart</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/prestonbrown/cosmic-ext-characters/main/docs/images/tone-popover-right.png</image>
+      <caption>Skin tones of one emoji</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/prestonbrown/cosmic-ext-characters/main/docs/images/viewer.png</image>
+      <caption>The character viewer</caption>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1"/>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <provides>
+    <binary>cosmic-ext-characters</binary>
+  </provides>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-21">
+      <description>
+        <p>First version.</p>
+      </description>
+    </release>
+  </releases>
+</component>

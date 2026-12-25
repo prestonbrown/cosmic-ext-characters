@@ -1,0 +1,26 @@
+Source: cosmic-ext-characters
+Section: utils
+Priority: optional
+Maintainer: Preston Brown <7024735+prestonbrown@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (=13),
+    just (>= 1.13),
+    libxkbcommon-dev,
+    pkg-config,
+    rust-all,
+Standards-Version: 4.6.2
+Homepage: https://github.com/prestonbrown/cosmic-ext-characters
+Vcs-Browser: https://github.com/prestonbrown/cosmic-ext-characters
+Vcs-Git: https://github.com/prestonbrown/cosmic-ext-characters.git
+Rules-Requires-Root: no
+
+Package: cosmic-ext-characters
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, ${shlibs:Depends}, fontconfig, fonts-noto-color-emoji, libwayland-client0, libxkbcommon0
+Description: Emoji picker for the COSMIC(TM) desktop
+ Characters opens a small popup of emoji over the window you are typing in.
+ Type a few letters of a name, press Enter, and the emoji goes into the
+ app you were typing in.
+ .
+ A small resident service keeps it ready, so it opens within a frame of the
+ key press.
