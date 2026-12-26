@@ -63,7 +63,7 @@ class Desk:
                     DBUS_SYSTEM_BUS_ADDRESS=f"unix:path={d}/none", XDG_CONFIG_HOME=f"{d}/cfg", XDG_STATE_HOME=f"{d}/state",
                     XDG_CACHE_HOME=f"{d}/cache", XDG_DATA_HOME=f"{d}/data", XDG_DATA_DIRS="/usr/share",
                     XDG_SESSION_TYPE="wayland", XDG_CURRENT_DESKTOP="COSMIC", GSETTINGS_BACKEND="memory", NO_AT_BRIDGE="1",
-                    GTK_A11Y="none", CHARACTERS_SOCKET=f"{d}/run/ch.sock", CHARACTERS_NO_START="1",
+                    GTK_A11Y="none", CHARACTERS_SOCKET=f"{d}/run/ch.sock", CHARACTERS_NO_START="1", CHARACTERS_NO_KEYS_OFFER="1",
                     CHARACTERS_CARET_DISPLAY=self.display if display is None else ""), **extra)
 
     def setting(self, key, value):

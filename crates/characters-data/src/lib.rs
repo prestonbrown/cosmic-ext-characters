@@ -4,6 +4,8 @@
 //! is parsed or copied at start-up and nothing points at anything, so the data stays in clean file
 //! pages that count toward memory only when touched.
 
+#![cfg_attr(not(test), warn(clippy::print_stderr, clippy::print_stdout))]
+
 mod aliases;
 mod search;
 mod tables;

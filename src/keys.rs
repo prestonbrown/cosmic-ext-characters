@@ -116,6 +116,108 @@ fn is_ours(command: &str, recorded: &[String]) -> bool {
         })
 }
 
+/// Where the offer to set the key up records that it was posted as a notification.
+const ASKED_FILE: &str = "keys-offer-asked";
+/// Where it records that the person answered, or set the key up some other way.
+const ANSWERED_FILE: &str = "keys-offer-answered";
+
+/// What Super+; does now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum State {
+    /// It runs Characters.
+    Ours,
+    Free,
+    /// Something else has it, by the name to show for it.
+    Taken(String),
+}
+
+impl Setup {
+    pub fn asked(&self) -> bool {
+        self.receipt.with_file_name(ASKED_FILE).exists()
+    }
+
+    pub fn answered(&self) -> bool {
+        self.receipt.with_file_name(ANSWERED_FILE).exists()
+    }
+
+    pub fn mark_asked(&self) {
+        mark(&self.receipt.with_file_name(ASKED_FILE));
+    }
+
+    pub fn mark_answered(&self) {
+        mark(&self.receipt.with_file_name(ANSWERED_FILE));
+    }
+}
+
+/// An empty file: its being there is what it records.
+fn mark(path: &Path) {
+    let result = path
+        .parent()
+        .map_or(Ok(()), fs::create_dir_all)
+        .and_then(|()| fs::File::create(path).map(drop));
+    if let Err(e) = result {
+        crate::log(&format!("could not record the key offer: {e}"));
+    }
+}
+
+pub fn state(setup: &Setup) -> Result<State, String> {
+    let binding = Binding::parse(KEY).map_err(|e| e.to_string())?;
+    let record = read_receipt(&setup.receipt).ok().flatten();
+    let recorded = record
+        .map(|r| r.key_commands(&binding.to_string()))
+        .unwrap_or_default();
+    let found = cosmic_shortcuts::lookup(&setup.paths, &binding).map_err(|e| e.to_string())?;
+    Ok(match found {
+        Lookup::Free | Lookup::Disabled { .. } => State::Free,
+        Lookup::Bound { action, .. } => match cosmic_shortcuts::spawn_command(&action) {
+            Some(c) if is_ours(&c, &recorded) => State::Ours,
+            Some(c) => State::Taken(c),
+            None => State::Taken(action_name(&action)),
+        },
+    })
+}
+
+/// `System(WorkspaceOverview)` as "Workspace Overview"; other actions as they are written.
+fn action_name(action: &str) -> String {
+    let Some(name) = action
+        .trim()
+        .strip_prefix("System(")
+        .and_then(|a| a.strip_suffix(')'))
+    else {
+        return action.trim().to_owned();
+    };
+    let mut out = String::new();
+    for c in name.chars() {
+        if c.is_uppercase() && !out.is_empty() {
+            out.push(' ');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// Stops Super+; running Characters: what the install replaced comes back, and a binding made by
+/// hand is taken away.
+pub fn switch_off(setup: &Setup) -> Result<(), String> {
+    if state(setup)? != State::Ours {
+        return Ok(());
+    }
+    if read_receipt(&setup.receipt)?.is_some() {
+        remove(setup)?;
+    }
+    if state(setup)? == State::Ours {
+        let binding = Binding::parse(KEY).map_err(|e| e.to_string())?;
+        if let Lookup::Bound { action, .. } =
+            cosmic_shortcuts::lookup(&setup.paths, &binding).map_err(|e| e.to_string())?
+            && let Some(command) = cosmic_shortcuts::spawn_command(&action)
+        {
+            cosmic_shortcuts::unbind(&setup.paths, &binding, &command)
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+
 /// The lines `install` prints, and whether anything was refused.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
@@ -195,6 +297,7 @@ pub fn install(setup: &Setup, replace: bool) -> Result<Report, String> {
             format!("the shortcut changed but the undo record could not be updated: {e}")
         })?;
     }
+    setup.mark_answered();
     let shown = setup.command();
     Ok(Report {
         lines: vec![if done.is_empty() {
@@ -266,7 +369,7 @@ pub fn run(args: &[&str]) -> i32 {
     let setup = match Setup::from_env() {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("{BINARY}: {e}");
+            say!("{BINARY}: {e}");
             return 1;
         }
     };
@@ -280,19 +383,19 @@ pub fn run(args: &[&str]) -> i32 {
         Some("remove") if known(&[]) => remove(&setup).map(|l| (l, 0)),
         Some("status") if known(&[]) => status(&setup).map(|l| (l, 0)),
         _ => {
-            eprintln!("usage: {BINARY} keys install [--replace] | remove | status");
+            say!("usage: {BINARY} keys install [--replace] | remove | status");
             return 2;
         }
     };
     match result {
         Ok((lines, code)) => {
             for l in lines {
-                println!("{l}");
+                answer!("{l}");
             }
             code
         }
         Err(e) => {
-            eprintln!("{BINARY}: {e}");
+            say!("{BINARY}: {e}");
             1
         }
     }
@@ -528,5 +631,75 @@ mod tests {
                 .contains("Spawn(\"/opt/tools/cosmic-ext-characters toggle\")")
         );
         assert_eq!(status(&e.setup).unwrap()[0], "Super+;: runs Characters");
+    }
+
+    #[test]
+    fn the_state_is_free_ours_or_taken_by_name() {
+        let e = env();
+        assert_eq!(state(&e.setup).unwrap(), State::Free);
+        install(&e.setup, false).unwrap();
+        assert_eq!(state(&e.setup).unwrap(), State::Ours);
+        let t = env();
+        t.put(&t.custom_path(), THEIRS);
+        assert_eq!(
+            state(&t.setup).unwrap(),
+            State::Taken("their-picker".into())
+        );
+        let d = env();
+        d.put(
+            &d.setup.paths.system[0].join("defaults"),
+            "{\n    (modifiers: [Super], key: \"semicolon\"): System(WorkspaceOverview),\n}\n",
+        );
+        assert_eq!(
+            state(&d.setup).unwrap(),
+            State::Taken("Workspace Overview".into())
+        );
+    }
+
+    #[test]
+    fn a_key_the_user_switched_off_is_free() {
+        let e = env();
+        e.put(
+            &e.custom_path(),
+            "{\n    (modifiers: [Super], key: \"semicolon\"): Disable,\n}\n",
+        );
+        assert_eq!(state(&e.setup).unwrap(), State::Free);
+    }
+
+    #[test]
+    fn switching_off_gives_the_key_back_to_what_had_it() {
+        let e = env();
+        e.put(&e.custom_path(), THEIRS);
+        install(&e.setup, true).unwrap();
+        switch_off(&e.setup).unwrap();
+        assert_eq!(e.custom(), THEIRS);
+        assert!(!e.setup.receipt.exists());
+    }
+
+    #[test]
+    fn switching_off_removes_a_binding_made_by_hand() {
+        let e = env();
+        e.put(&e.custom_path(), OURS);
+        switch_off(&e.setup).unwrap();
+        assert_eq!(state(&e.setup).unwrap(), State::Free);
+    }
+
+    #[test]
+    fn switching_off_leaves_a_key_that_is_not_ours() {
+        let e = env();
+        e.put(&e.custom_path(), THEIRS);
+        switch_off(&e.setup).unwrap();
+        assert_eq!(e.custom(), THEIRS);
+    }
+
+    #[test]
+    fn setting_the_key_up_answers_the_offer_and_a_refusal_does_not() {
+        let e = env();
+        install(&e.setup, false).unwrap();
+        assert!(e.setup.answered());
+        let t = env();
+        t.put(&t.custom_path(), THEIRS);
+        install(&t.setup, false).unwrap();
+        assert!(!t.setup.answered());
     }
 }

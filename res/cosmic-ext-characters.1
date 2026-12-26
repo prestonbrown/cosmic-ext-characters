@@ -1,4 +1,4 @@
-.TH COSMIC-EXT-CHARACTERS 1 "December 2026" "cosmic-ext-characters 0.1.0" "User Commands"
+.TH COSMIC-EXT-CHARACTERS 1 "December 2026" "cosmic-ext-characters 0.1.1" "User Commands"
 .SH NAME
 cosmic-ext-characters \- emoji and symbols picker for the COSMIC desktop
 .SH SYNOPSIS
@@ -47,6 +47,7 @@ Open the character viewer window: symbol sets, all named Unicode characters, rec
 favorites.
 .TP
 .B keys install
+Does from a terminal what \fBSet up\fR and the switch under View > Settings in the viewer do.
 Bind Super+; to \fBtoggle\fR in COSMIC's shortcuts. Refuses a key already in use unless
 \fB\-\-replace\fR is given. The change is recorded so that \fBkeys remove\fR can undo it.
 .TP
@@ -55,6 +56,9 @@ Undo what \fBkeys install\fR changed.
 .TP
 .B keys status
 Say whether Super+; runs Characters.
+.SH THE KEY
+The first time the service starts with Super+; free, a notification offers to set it up. The
+viewer has the same offer in a line at its top, and a switch under View > Settings.
 .SH KEYS IN THE POPUP
 Enter inserts the emoji, Shift+Enter inserts and keeps the popup open, Ctrl+C copies, the arrow
 keys and Page keys move, Ctrl+E opens the viewer, Escape closes. A right click, a held click, the
@@ -74,6 +78,9 @@ How often and when each character was picked, except in password fields.
 .TP
 .I $XDG_STATE_HOME/cosmic-ext-characters/favorites.txt
 The viewer's favorites.
+.TP
+.I $XDG_STATE_HOME/cosmic-ext-characters/keys-offer-asked\fR, \fIkeys-offer-answered
+That Super+; was offered, and that the offer was answered.
 .TP
 .I $XDG_CONFIG_HOME/cosmic/io.github.prestonbrown.cosmic-ext-characters
 The default skin tone, the tones set for single emoji, where the popup opens, and whether to insert or only copy.

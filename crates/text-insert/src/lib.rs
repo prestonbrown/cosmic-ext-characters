@@ -5,6 +5,8 @@
 //! keys or the clipboard. The object is destroyed again at once, so the seat stays free for a
 //! real input method.
 
+#![cfg_attr(not(test), warn(clippy::print_stderr, clippy::print_stdout))]
+
 use std::io;
 use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};

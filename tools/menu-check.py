@@ -16,7 +16,7 @@ REPO = os.path.dirname(HERE)
 APP_NAME = "characters"
 BIN = os.environ.get("BIN", f"{REPO}/target/release/cosmic-ext-characters")
 # Only the character viewer has a menu bar. The popup picker and its service are not started.
-ARGS, APP_ENV = ["viewer"], {"CHARACTERS_NO_START": "1"}
+ARGS, APP_ENV = ["viewer"], {"CHARACTERS_NO_START": "1", "CHARACTERS_NO_KEYS_OFFER": "1"}
 # In the window: the bar's one menu, View's About, a bare spot of the header, a spot in the grid, and a spot off the
 # nested window.
 VIEW, ABOUT = (30, 24), (100, 128)

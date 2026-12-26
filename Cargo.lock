@@ -927,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-characters"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "characters-data",
  "cosmic-blur-shape",
@@ -950,6 +950,7 @@ dependencies = [
  "wayland-protocols-misc",
  "wayland-protocols-wlr",
  "xkbcommon 0.8.0",
+ "zbus",
 ]
 
 [[package]]

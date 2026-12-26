@@ -110,12 +110,12 @@ pub fn print_missing() -> bool {
     let Some(hidden) = font_file().and_then(|path| look(&path)) else {
         return false;
     };
-    println!("{HEADER}");
+    answer!("{HEADER}");
     for index in hidden.gone {
-        println!("{index}");
+        answer!("{index}");
     }
     for index in hidden.untoned {
-        println!("{UNTONED}{index}");
+        answer!("{UNTONED}{index}");
     }
     true
 }

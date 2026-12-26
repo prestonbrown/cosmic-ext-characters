@@ -1,0 +1,41 @@
+#!/bin/sh
+# Starts the service for users already logged in to COSMIC, so it is ready and offers Super+;
+# without logging out; on an upgrade the old service is stopped first, as it cannot start the new
+# program's viewer. Everyone else gets it at the next login, or by opening Characters.
+# The user's own systemd starts it, as at login. A chroot, a container and an install into
+# another root are left alone.
+set -e
+
+name=cosmic-ext-characters
+autostart=io.github.prestonbrown.$name.desktop
+
+as_user() {
+    runuser -u "$user" -- env -i PATH="$PATH" XDG_RUNTIME_DIR="$run" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$run/bus" "$@"
+}
+
+start_services() {
+    loginctl list-users --no-legend 2>/dev/null | while read -r uid user _; do
+        pgrep -u "$uid" -x cosmic-session >/dev/null 2>&1 || continue
+        home=$(getent passwd "$user" | cut -d: -f6)
+        # The user switched the service off at login.
+        ! grep -qs '^Hidden=true' "$home/.config/autostart/$autostart" || continue
+        run="/run/user/$uid"
+        # The service needs the session's display, language and folders from the manager.
+        as_user systemctl --user show-environment 2>/dev/null </dev/null |
+            grep -q '^WAYLAND_DISPLAY=' || continue
+        as_user "/usr/bin/$name" quit >/dev/null 2>&1 </dev/null || true
+        as_user systemd-run --user --quiet --collect --slice=app.slice --description=Characters \
+            --property=ExitType=cgroup --property=PartOf=graphical-session.target \
+            --setenv=XDG_CURRENT_DESKTOP=COSMIC "/usr/bin/$name" serve >/dev/null 2>&1 </dev/null || true
+    done
+}
+
+if [ "$1" = configure ] && [ -z "${DPKG_ROOT:-}" ] &&
+    ! ischroot 2>/dev/null && ! systemd-detect-virt --quiet --container 2>/dev/null; then
+    start_services || true
+fi
+
+#DEBHELPER#
+
+exit 0

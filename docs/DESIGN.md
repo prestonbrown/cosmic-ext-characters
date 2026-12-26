@@ -131,6 +131,15 @@ lists the codes it begins, and a colon query lists no Unicode symbols.
 through `crates/cosmic-shortcuts`, refusing a key already in use unless `--replace`, and stores an
 undo record so `keys remove` restores what was there.
 
+It is also offered without a terminal. When the service starts and the question was never posted or
+answered, it runs `offer-keys` (`src/keys_offer.rs`), a process of its own, so the service holds no
+bus connection for it. If the key is free that posts one notification. COSMIC draws no buttons on the
+card, so a click on it opens the viewer, whose line at the top asks (`src/viewer/key.rs`). View >
+Settings has the switch; replacing what else has the key is only there.
+
+The package's post-install script starts the service for users logged in to COSMIC, through their
+systemd, and restarts it on an upgrade. Chroots, containers and other roots are left alone.
+
 ## Placement and clicks
 
 The popup's layer surface covers the output and is transparent; the panel sits inside it, centered

@@ -15,6 +15,8 @@
 //! global state, logs or draws UI. Changes come back as a [`Receipt`] that the
 //! caller stores and later hands to [`undo`].
 
+#![cfg_attr(not(test), warn(clippy::print_stderr, clippy::print_stdout))]
+
 mod binding;
 mod files;
 mod scan;

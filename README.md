@@ -30,13 +30,15 @@ Download the `.deb` from the
 
 ```sh
 sudo apt install ./cosmic-ext-characters_*.deb
-cosmic-ext-characters keys install    # bind Super+;
 ```
 
 The package is built for x86_64 on Ubuntu 24.04, and also installs on Debian 13.
 
-`keys install` refuses a key that is already in use, and `keys remove` undoes it. The package
-starts the service at your next login; `cosmic-ext-characters toggle` starts it at once.
+A notification asks to open Characters with Super+; (Super is the Windows key). Click it, then
+**Set up**. The same switch is in the character viewer under **View > Settings…**. From a
+terminal, `cosmic-ext-characters keys install` does it too.
+
+If you see no notification, open Characters from the app library.
 
 ## Keys
 

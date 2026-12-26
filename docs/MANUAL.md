@@ -21,9 +21,20 @@ This manual covers using it. For installing and building, see the [README](../RE
 
 ## Opening the popup
 
-Run `cosmic-ext-characters keys install` once. After that, Super+; opens the popup over the window
-you are in, and closes it again. If Super+; already does something else, the command says so and
-changes nothing; `keys install --replace` takes the key anyway.
+Super+; opens the popup over the window you are in, and closes it again. Super is the Windows key.
+
+Set the key up once, in any of these ways:
+
+- Click the notification shown the first time, then **Set up**.
+- In the [character viewer](#the-character-viewer), click **Set up** in the line at the top.
+- In the viewer, choose **View > Settings…** and switch on **Open with Super+;**.
+- In a terminal, run `cosmic-ext-characters keys install`.
+
+If Super+; already does something else, nothing is changed. The viewer names what has it, and
+**Replace** in Settings takes the key; switching off gives it back. From a terminal that is
+`keys install --replace`.
+
+![The line that offers the key](images/key-line.png)
 
 To use another key, open COSMIC Settings, then Input Devices, Keyboard, Keyboard Shortcuts, Custom
 Shortcuts, and add one with the command `cosmic-ext-characters toggle`.
@@ -140,7 +151,8 @@ Ctrl+E, the expand button at the end of the category bar, or
 
 ![Favorites](images/viewer-favorites.png)
 
-**View > Settings…** has **Insert into the app**, **Skin tone** and [opening at the text cursor](#opening-at-the-text-cursor).
+**View > Settings…** has **Insert into the app**, **Skin tone**,
+[opening at the text cursor](#opening-at-the-text-cursor) and the [Super+; switch](#opening-the-popup).
 
 **View > Keyboard shortcuts…** lists the keys in a side panel, and **View > About Characters…** shows
 the version, license and links. Choosing the same entry again closes the panel.
@@ -196,9 +208,8 @@ Ctrl+? or F1 shows these lists in the popup and in the viewer.
 
 ## Troubleshooting
 
-**Super+; does nothing.** Run `cosmic-ext-characters keys status`. If the key is not bound, run
-`keys install`. If it is bound, run `cosmic-ext-characters toggle` in a terminal and read what it
-says.
+**Super+; does nothing.** Look at the switch under **View > Settings…** in the viewer, and switch
+it on. If it is on, run `cosmic-ext-characters toggle` in a terminal and read what it says.
 
 **Enter does not put the emoji in the app.** If a note says it was copied, paste with Ctrl+V
 (Ctrl+Shift+V in most terminals); this also happens when you switch windows before the emoji is in.

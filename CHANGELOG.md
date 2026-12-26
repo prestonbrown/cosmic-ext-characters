@@ -1,5 +1,14 @@
 # Characters changelog
 
+## 0.1.1 (2026-12-26)
+
+- Set up Super+; with a click: a notification offers it the first time, and the character viewer
+  has a line for it until it is set.
+- A switch for the key in View > Settings…. It names what else has the key, with a button to
+  replace it.
+- Characters starts right after installing, without logging out.
+- Keeps running when its log cannot be written.
+
 ## 0.1.0 (2026-12-25)
 
 - First version. An emoji picker that opens over the window you are in.

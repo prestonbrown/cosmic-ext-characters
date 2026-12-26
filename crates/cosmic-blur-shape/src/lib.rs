@@ -6,6 +6,8 @@
 //! rounded corners from a radius, so the app sends both: [`shape`] does it in the order the
 //! compositor needs, and [`panel_padding`] computes the padding from the geometry.
 
+#![cfg_attr(not(test), warn(clippy::print_stderr, clippy::print_stdout))]
+
 use cosmic::app::Task;
 use cosmic::iced::platform_specific::runtime::wayland::CornerRadius;
 use cosmic::iced::platform_specific::runtime::wayland::layer_surface::IcedMargin;

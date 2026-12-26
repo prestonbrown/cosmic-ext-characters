@@ -2,6 +2,8 @@
 //! one glyph and not the font's "missing" glyph. A sequence the font has no ligature for comes out
 //! as several glyphs (an emoji and a loose joiner), which is how the popup would show it.
 
+#![cfg_attr(not(test), warn(clippy::print_stderr, clippy::print_stdout))]
+
 use rustybuzz::{Face, UnicodeBuffer};
 
 pub struct Coverage<'a> {

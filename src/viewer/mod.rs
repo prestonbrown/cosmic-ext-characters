@@ -6,6 +6,7 @@
 mod app;
 mod focus;
 mod fonts;
+mod key;
 mod keys;
 mod sets;
 mod shape;

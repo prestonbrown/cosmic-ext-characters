@@ -15,6 +15,7 @@ use cosmic::widget::menu::{self, KeyBind, key_bind::Modifier};
 use cosmic::widget::{self, text_input};
 use cosmic::{Application, Element, executor};
 
+use super::key::{Key as QuickKey, KeyMessage};
 use super::keys::{self, Action, KEYS};
 use super::sets::{self, Listing, SETS};
 use super::shape::{self, Shape};
@@ -118,6 +119,8 @@ pub enum Message {
     Escape,
     /// The window got the keyboard: the search field takes it.
     FocusSearch,
+    /// The line that offers Super+;, or the switch for it.
+    Key(KeyMessage),
     /// Another start asked this window to come forward, searching for the query when it has one.
     Raise(String),
 }
@@ -151,6 +154,8 @@ pub struct Viewer {
     pub config: Config,
     pub binds: HashMap<KeyBind, MenuAction>,
     pub(super) menus: Menus,
+    /// Super+; as this window last saw it.
+    pub(super) key: Option<QuickKey>,
 }
 
 /// The sidebar's entries, top to bottom.
@@ -238,7 +243,7 @@ pub fn build_content(query: &str, listing: Listing, mine: &[u32], cols: usize) -
 }
 
 impl Viewer {
-    fn new(core: Core, query: String, menus: Menus) -> Viewer {
+    pub(super) fn new(core: Core, query: String, menus: Menus) -> Viewer {
         let counts = SETS.iter().map(|s| s.members().len()).collect();
         let content = build_content(&query, Listing::Set(0), &[], shape::MAX_COLS);
         Viewer {
@@ -265,7 +270,13 @@ impl Viewer {
             config: Config::default(),
             binds: menu_binds(),
             menus,
+            key: None,
         }
+    }
+
+    /// Fits the panes again after something above them came or went.
+    pub(super) fn refit(&mut self) {
+        self.relayout(self.width, self.height, self.drawer.is_some());
     }
 
     /// Fits the panes to the window and the drawer.
@@ -276,6 +287,7 @@ impl Viewer {
         // Beside the panes where there is room for both, over them where there is not.
         self.core.window.context_is_overlay = !shape::shares_with_drawer(width);
         let taken = CHROME_H
+            + self.offer_height()
             + match shape::shape(self.room) {
                 Shape::Wide => 0,
                 Shape::Medium => STRIP_H,
@@ -470,6 +482,7 @@ impl Viewer {
             Message::ToggleDrawer(drawer) => {
                 if drawer == Drawer::Settings {
                     self.config = Config::load();
+                    self.refresh_key();
                 }
                 self.relayout(self.width, self.height, true);
                 self.drawer = Some(drawer);
@@ -533,7 +546,14 @@ impl Viewer {
                 }
                 Task::none()
             }
-            Message::FocusSearch => text_input::focus(search_id()),
+            Message::FocusSearch => {
+                self.refresh_key();
+                text_input::focus(search_id())
+            }
+            Message::Key(message) => {
+                self.change_key(message);
+                Task::none()
+            }
             Message::Raise(query) => {
                 let mut tasks = Vec::new();
                 if !query.trim().is_empty() {
@@ -648,6 +668,8 @@ impl Application for Viewer {
         let (menus, menu_actions) = Menus::new("viewer-menu");
         let mut viewer = Viewer::new(core, query, menus);
         let first = viewer.rebuild();
+        let line = std::env::var_os(crate::keys_offer::NO_OFFER).is_none();
+        viewer.find_key(crate::keys::Setup::from_env().ok(), line);
         (
             viewer,
             Task::batch([menu_actions, first, text_input::focus(search_id())]),

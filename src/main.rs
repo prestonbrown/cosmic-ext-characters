@@ -7,6 +7,10 @@
 //!   cosmic-ext-characters keys install | remove | status
 //!   cosmic-ext-characters --version | --help
 
+#![cfg_attr(not(test), warn(clippy::print_stderr, clippy::print_stdout))]
+
+#[macro_use]
+mod say;
 mod app;
 mod caret;
 mod clip;
@@ -17,6 +21,7 @@ mod hold;
 mod ipc;
 mod keymap;
 mod keys;
+mod keys_offer;
 mod layout;
 mod leave;
 mod memory;
@@ -43,7 +48,7 @@ const USAGE: &str = "usage: cosmic-ext-characters serve | toggle | show | hide |
 /// A log line on stderr, stamped with CLOCK_REALTIME microseconds so it lines up with the client's
 /// send time. Lines hold timings and errors, never what was typed or picked.
 pub fn log(what: &str) {
-    eprintln!("[{}] {what}", now_us());
+    say!("[{}] {what}", now_us());
 }
 
 /// Puts SIGCHLD back to its default. An ignored disposition survives `exec`, and a process that
@@ -67,6 +72,11 @@ fn main() {
             return;
         }
         Some(drawable::COMMAND) => std::process::exit(i32::from(!drawable::print_missing())),
+        Some(keys_offer::COMMAND) => {
+            restore_default_sigchld();
+            keys_offer::run();
+            return;
+        }
         Some("viewer") => {
             restore_default_sigchld();
             viewer::run(&args[1..])
@@ -76,15 +86,15 @@ fn main() {
             std::process::exit(keys::run(&rest));
         }
         Some("--version" | "-V") => {
-            println!("cosmic-ext-characters {}", env!("CARGO_PKG_VERSION"));
+            answer!("cosmic-ext-characters {}", env!("CARGO_PKG_VERSION"));
             return;
         }
         Some("--help" | "-h") => {
-            println!("{USAGE}");
+            answer!("{USAGE}");
             return;
         }
         _ => {
-            eprintln!("{USAGE}");
+            say!("{USAGE}");
             std::process::exit(2);
         }
     };
@@ -97,7 +107,7 @@ fn main() {
 /// Exits with one plain sentence when there is no Wayland compositor to draw on.
 fn require_compositor() {
     if let Err(e) = wayland_client::Connection::connect_to_env() {
-        eprintln!(
+        say!(
             "cosmic-ext-characters: no Wayland desktop to show the picker on ({e}). Run it inside a COSMIC session."
         );
         std::process::exit(1);
@@ -133,6 +143,7 @@ fn serve() -> Result<(), Box<dyn std::error::Error>> {
     };
     log_to_file_unless_terminal();
     ipc::set_listener(listener);
+    keys_offer::start();
     // The viewer is started as a separate process and never waited for.
     // SAFETY: setting a signal disposition before any thread exists.
     unsafe { libc::signal(libc::SIGCHLD, libc::SIG_IGN) };
@@ -153,7 +164,7 @@ const QUIT_TIMEOUT: Duration = Duration::from_secs(3);
 fn quit() -> Result<(), Box<dyn std::error::Error>> {
     let path = ipc::socket_path();
     if UnixStream::connect(&path).is_err() {
-        println!("{NAME} is not running.");
+        answer!("{NAME} is not running.");
         return Ok(());
     }
     send(Command::Quit, false)?;
@@ -164,7 +175,7 @@ fn quit() -> Result<(), Box<dyn std::error::Error>> {
         }
         std::thread::sleep(Duration::from_millis(20));
     }
-    println!("{NAME} stopped.");
+    answer!("{NAME} stopped.");
     Ok(())
 }
 

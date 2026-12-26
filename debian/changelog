@@ -1,3 +1,14 @@
+cosmic-ext-characters (0.1.1) unstable; urgency=medium
+
+  * Set up Super+; with a click: a notification offers it the first time, and
+    the character viewer has a line for it until it is set.
+  * A switch for the key in View > Settings. It names what else has the key,
+    with a button to replace it.
+  * Characters starts right after installing, without logging out.
+  * Keeps running when its log cannot be written.
+
+ -- Preston Brown <7024735+prestonbrown@users.noreply.github.com>  Sat, 26 Dec 2026 00:35:00 -0500
+
 cosmic-ext-characters (0.1.0) unstable; urgency=medium
 
   * First version: a popup of emoji over the focused window. Search by name

@@ -69,6 +69,15 @@
   </provides>
 
   <releases>
+    <release version="0.1.1" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Set up Super+; with a click: a notification offers it the first time, and the character viewer has a line for it until it is set</li>
+          <li>A switch for the key in View &gt; Settings…, which names what else has the key and can replace it</li>
+          <li>Characters starts right after installing, without logging out</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-25">
       <description>
         <p>First version.</p>

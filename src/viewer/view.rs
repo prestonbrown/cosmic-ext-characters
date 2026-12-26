@@ -7,13 +7,16 @@ use cosmic::widget::{self, container, menu};
 use cosmic::{Element, Theme};
 
 use super::app::{
-    CopyAs, MenuAction, Message, PICKER_H, STRIP_H, Viewer, drawer_page_id, entries, search_id,
+    CopyAs, Drawer, MenuAction, Message, PICKER_H, STRIP_H, Viewer, drawer_page_id, entries,
+    search_id,
 };
+use super::key::{KeyMessage, ONE_ROW_W};
 use super::keys::KEYS;
 use super::sets::{Listing, SETS};
 use super::shape::{self, Shape};
 use super::shown;
 use crate::keymap;
+use crate::keys::State;
 use crate::model::{CELL_H, HEADER_H, Pos, Row};
 use crate::view::{Palette, SYMBOL_SIZE, fill, selected_look, tinted};
 use crate::{NAME, fl};
@@ -63,7 +66,99 @@ pub fn settings(app: &Viewer) -> Element<'_, Message> {
             widget::settings::item::builder(fl!("settings-at-cursor"))
                 .toggler(config.at_cursor, Message::SetAtCursor),
         );
-    drawer_page(section)
+    let mut page = widget::Column::new().spacing(16).push(section);
+    if let Some(key) = key_section(app) {
+        page = page.push(key);
+    }
+    drawer_page(page)
+}
+
+/// The switch for Super+;, showing what the key does now.
+fn key_section(app: &Viewer) -> Option<Element<'_, Message>> {
+    let key = app.key.as_ref()?;
+    let state = key.state.as_ref()?;
+    let taken = match state {
+        State::Taken(what) => Some(what),
+        _ => None,
+    };
+    let says = match taken {
+        Some(what) => fl!("keys-switch-used-by", what = what.as_str()),
+        None => fl!("keys-offer-super"),
+    };
+    // A switch cannot take a key from something else: that is the button under it.
+    let switch = widget::toggler(*state == State::Ours).on_toggle_maybe(
+        taken
+            .is_none()
+            .then_some(|on| Message::Key(KeyMessage::Switch(on))),
+    );
+    let mut section = widget::settings::section()
+        .title(fl!("keys-title-settings"))
+        .add(
+            widget::settings::item::builder(fl!("keys-switch"))
+                .description(says)
+                .control(switch),
+        );
+    if taken.is_some() {
+        section = section.add(widget::settings::item_row(vec![
+            widget::button::standard(fl!("keys-replace"))
+                .on_press(Message::Key(KeyMessage::Replace))
+                .into(),
+        ]));
+    }
+    if key.failed {
+        section = section.add(widget::settings::item_row(vec![
+            widget::text::body(fl!("keys-failed")).into(),
+        ]));
+    }
+    Some(section.into())
+}
+
+/// The line above the panes while Super+; is not set.
+fn key_offer<'a>(pal: Palette, app: &Viewer) -> Element<'a, Message> {
+    let key = app.key.as_ref();
+    let (mut says, action) = match key.and_then(|k| k.state.as_ref()) {
+        Some(State::Taken(what)) => (
+            fl!("keys-used-by", what = what.as_str()),
+            widget::button::standard(fl!("keys-open-settings"))
+                .on_press(Message::ToggleDrawer(Drawer::Settings)),
+        ),
+        _ => (
+            fl!("keys-offer-line"),
+            widget::button::suggested(fl!("keys-set-up")).on_press(Message::Key(KeyMessage::SetUp)),
+        ),
+    };
+    if key.is_some_and(|k| k.failed) {
+        says = fl!("keys-failed");
+    }
+    let buttons = widget::Row::new().spacing(8).push(action).push(
+        widget::button::standard(fl!("keys-not-now")).on_press(Message::Key(KeyMessage::NotNow)),
+    );
+    let body: Element<'a, Message> = if app.room < ONE_ROW_W {
+        widget::Column::new()
+            .spacing(8)
+            .push(widget::text::body(says))
+            .push(buttons)
+            .into()
+    } else {
+        widget::Row::new()
+            .spacing(12)
+            .align_y(Alignment::Center)
+            .push(widget::text::body(says).width(Length::Fill))
+            .push(buttons)
+            .into()
+    };
+    pane(
+        pal,
+        container(body)
+            .padding(Padding::from([0, 12]))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .align_y(Alignment::Center)
+            .into(),
+    )
+    .width(Length::Fill)
+    .height(app.offer_height() - 8)
+    .into()
 }
 
 /// A page of the context drawer, marked so that the keyboard can be put on the drawer.
@@ -560,5 +655,11 @@ pub fn window(app: &Viewer) -> Element<'_, Message> {
                 .height(Length::Fill),
         );
     }
-    row.into()
+    if !app.offers_key() {
+        return row.into();
+    }
+    widget::Column::new()
+        .push(container(key_offer(pal, app)).padding(Padding::from([0, 8, 8, 8])))
+        .push(row.height(Length::Fill))
+        .into()
 }
